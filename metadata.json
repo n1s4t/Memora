@@ -1,0 +1,8 @@
+{
+  "name": "Memora",
+  "description": "Smart, modern offline reminder app with natural language scheduling, weekly completion bar chart analytics, and searchable completed task database.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Memora Monogram Ribbon / Crystal Pillars in background -->
+    <!-- Left Pillar (Indigo) -->
+    <path
+        android:fillColor="#4338CA"
+        android:pathData="M30,44 L40,36 L40,72 L30,72 Z" />
+    <path
+        android:fillColor="#6366F1"
+        android:pathData="M32,42 L42,34 L42,70 L32,70 Z" />
+
+    <!-- Right Pillar (Violet) -->
+    <path
+        android:fillColor="#7E22CE"
+        android:pathData="M68,36 L78,44 L78,72 L68,72 Z" />
+    <path
+        android:fillColor="#A855F7"
+        android:pathData="M66,34 L76,42 L76,70 L66,70 Z" />
+
+    <!-- Center Fold Accent -->
+    <path
+        android:fillColor="#3730A3"
+        android:pathData="M42,48 L54,58 L66,48 L54,38 Z" />
+
+    <!-- Main Luminous Reminder Bell Body -->
+    <!-- Drop Shadow / Glow -->
+    <path
+        android:fillColor="#30000000"
+        android:pathData="M54,28 C41,28 36,38 36,52 L32,68 L76,68 L72,52 C72,38 67,28 54,28 Z" />
+
+    <!-- Bell Top Ring / Crown Loop -->
+    <path
+        android:fillColor="#C7D2FE"
+        android:pathData="M54,25 C51.8,25 50,26.8 50,29 L58,29 C58,26.8 56.2,25 54,25 Z" />
+
+    <!-- Bell Dome (Ice Blue / Pure White) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,29 C44,29 39,37 39,50 L36,64 L72,64 L69,50 C69,37 64,29 54,29 Z" />
+
+    <!-- Bell Highlights / Contours -->
+    <path
+        android:fillColor="#EEF2FF"
+        android:pathData="M43,46 C44,35 48,31 54,30 L54,64 L36,64 Z" />
+
+    <!-- Bell Rim -->
+    <path
+        android:fillColor="#E0E7FF"
+        android:pathData="M33,64 L75,64 C76.1,64 77,64.9 77,66 C77,67.1 76.1,68 75,68 L33,68 C31.9,68 31,67.1 31,66 C31,64.9 31.9,64 33,64 Z" />
+
+    <!-- Bell Clapper (Gold) -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M48,68 C48,71.3 50.7,74 54,74 C57.3,74 60,71.3 60,68 Z" />
+
+    <!-- Sparkle Stars (Memora Intelligence) -->
+    <!-- Top-Left Diamond Sparkle -->
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M27,33 L29,27 L35,25 L29,23 L27,17 L25,23 L19,25 L25,27 Z" />
+
+    <!-- Top-Right Mini Sparkle -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M81,28 L82.5,23.5 L87,22 L82.5,20.5 L81,16 L79.5,20.5 L75,22 L79.5,23.5 Z" />
+
+    <!-- Floating Emerald Success Checkmark Badge -->
+    <!-- Badge Circle Shadow -->
+    <path
+        android:fillColor="#25000000"
+        android:pathData="M70,55 A11,11 0 1,1 70,77 A11,11 0 1,1 70,55 Z" />
+    <!-- Badge Circle Outer -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M69,53 A10,10 0 1,1 69,73 A10,10 0 1,1 69,53 Z" />
+    <!-- Badge Circle Highlight -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M69,54 A9,9 0 0,1 78,63 A9,9 0 0,0 69,54 Z" />
+    <!-- Checkmark Glyph -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64.5,63.2 L67.8,66.5 L74.2,59.8 L75.8,61.4 L67.8,69.5 L63,64.8 Z" />
+
+</vector>
+
