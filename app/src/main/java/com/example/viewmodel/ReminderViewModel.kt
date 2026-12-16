@@ -323,8 +323,11 @@ class ReminderViewModel(application: Application) : AndroidViewModel(application
     fun undoDelete() {
         val deleted = _recentlyDeletedReminder.value ?: return
         viewModelScope.launch {
-            repository.insertReminder(deleted)
-            _recentlyDeletedReminder.value = null
+            val restoredId = repository.insertReminder(deleted)
+            AlarmScheduler.scheduleReminderAlarm(getApplication(), deleted.copy(id = restoredId))
+            if (_recentlyDeletedReminder.value == deleted) {
+                _recentlyDeletedReminder.value = null
+            }
         }
     }
 
@@ -371,7 +374,9 @@ class ReminderViewModel(application: Application) : AndroidViewModel(application
                 title = reminder.title,
                 notes = reminder.notes,
                 isUrgent = reminder.priority == Priority.URGENT || reminder.priority == Priority.HIGH,
-                repeatOptionStr = reminder.repeatOption.name
+                repeatOptionStr = reminder.repeatOption.name,
+                soundTypeStr = reminder.soundType.name,
+                customSoundUri = reminder.customSoundUri
             )
         }
     }

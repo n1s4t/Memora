@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Memora</string>
+    <string name="launcher_name">Memora Reminders</string>
 </resources>

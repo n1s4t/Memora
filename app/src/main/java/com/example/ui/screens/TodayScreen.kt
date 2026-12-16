@@ -1,15 +1,7 @@
 package com.example.ui.screens
 
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,32 +15,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,15 +46,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.model.Category
 import com.example.model.Priority
 import com.example.model.Reminder
 import com.example.model.UserExperienceMode
@@ -104,6 +87,7 @@ fun TodayScreen(
     val categoryFilter by viewModel.selectedCategoryFilter.collectAsState()
 
     var reminderToSnooze by remember { mutableStateOf<Reminder?>(null) }
+    var showRoutines by remember { mutableStateOf(false) }
     var showFilterRow by remember { mutableStateOf(false) }
     var showStreakDialog by remember { mutableStateOf(false) }
 
@@ -113,10 +97,13 @@ fun TodayScreen(
     var showNotifPermissionDialog by remember { mutableStateOf(false) }
 
     val todayStart = ReminderViewModel.getStartOfDay(System.currentTimeMillis())
-    val todayEnd = todayStart + 86400000L - 1
+    val tomorrowStart = Calendar.getInstance().apply {
+        timeInMillis = todayStart
+        add(Calendar.DAY_OF_YEAR, 1)
+    }.timeInMillis
 
     // Filter reminders for Today or Search results
-    val todayReminders = remember(allReminders, searchQuery, priorityFilter, categoryFilter) {
+    val todayReminders = remember(allReminders, searchQuery, priorityFilter, categoryFilter, todayStart) {
         allReminders.filter { r ->
             val matchesSearch = if (searchQuery.isBlank()) true else {
                 r.title.contains(searchQuery, ignoreCase = true) || r.notes.contains(searchQuery, ignoreCase = true)
@@ -133,9 +120,12 @@ fun TodayScreen(
             if (searchQuery.isNotBlank()) {
                 matchesSearch && matchesPriority && matchesCategory
             } else {
-                val isDueToday = r.dueDateMillis != null && r.dueDateMillis in todayStart..todayEnd
+                val isDueToday = r.dueDateMillis != null && r.dueDateMillis in todayStart until tomorrowStart
                 val isOverdue = !r.isCompleted && r.dueDateMillis != null && r.dueDateMillis < todayStart
-                (isDueToday || isOverdue || r.isPinned) && matchesPriority && matchesCategory
+                val isUnscheduled = r.dueDateMillis == null && !r.isCompleted
+                val wasCompletedToday = r.completedAtMillis?.let { it in todayStart until tomorrowStart } == true
+                (isDueToday || isOverdue || isUnscheduled || wasCompletedToday || r.isPinned) &&
+                    matchesPriority && matchesCategory
             }
         }
     }
@@ -144,23 +134,11 @@ fun TodayScreen(
     val activeTodayReminders = todayReminders.filter { !it.isCompleted && (it.dueDateMillis == null || it.dueDateMillis >= todayStart) }
     val completedTodayReminders = todayReminders.filter { it.isCompleted }
 
-    // Find the next upcoming reminder for the Hero Card
-    val nextUpcomingReminder = remember(activeTodayReminders) {
+    val nextUpcomingReminder = if (searchQuery.isBlank()) {
         activeTodayReminders
-            .filter { !it.isCompleted }
-            .minByOrNull { it.dueTimeMinutes ?: 1440 }
-    }
-
-    val greetingText = remember(settings.userName) {
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val greeting = when {
-            hour < 12 -> "Good morning"
-            hour < 17 -> "Good afternoon"
-            else -> "Good evening"
-        }
-        val name = if (settings.userName.isNotBlank() && settings.userName != "Friend") settings.userName else ""
-        if (name.isNotBlank()) "$greeting, $name 👋" else "$greeting 👋"
-    }
+            .filter { it.dueDateMillis?.let { date -> date in todayStart until tomorrowStart } == true }
+            .minByOrNull { it.dueTimeMinutes ?: 9 * 60 }
+    } else null
 
     val dateFormatted = remember {
         SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date())
@@ -171,7 +149,6 @@ fun TodayScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)
         ) {
-            // Header Section: Friendly Greeting & Mode Badge
             item {
                 Column(
                     modifier = Modifier
@@ -183,211 +160,54 @@ fun TodayScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(end = 8.dp)
-                        ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Today", style = MaterialTheme.typography.headlineLarge)
                             Text(
-                                text = dateFormatted.uppercase(Locale.getDefault()),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = greetingText,
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                dateFormatted,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-
-                        // Experience Mode & Streak badges (Always visible, non-clipped)
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                                modifier = Modifier.padding(end = 6.dp)
+                        if (stats.currentStreakDays > 0) {
+                            IconButton(
+                                onClick = { showStreakDialog = true },
+                                modifier = Modifier.testTag("badge_daily_streak")
                             ) {
-                                Text(
-                                    text = "${settings.experienceMode.emoji} ${settings.experienceMode.title}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
-                                )
-                            }
-
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = Color(0xFFF97316).copy(alpha = 0.15f),
-                                border = BorderStroke(1.dp, Color(0xFFF97316).copy(alpha = 0.35f)),
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .clickable { showStreakDialog = true }
-                                    .testTag("badge_daily_streak")
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.LocalFireDepartment,
-                                        contentDescription = "Streak",
-                                        tint = Color(0xFFEA580C),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = "${stats.currentStreakDays}d",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFFEA580C)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // Notification Permission Warning Banner (if disabled on API 33+)
-                    if (!hasNotificationPermission) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.3f)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable { showNotifPermissionDialog = true }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    modifier = Modifier.weight(1f),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.NotificationsOff,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "Notifications disabled. Enable to receive reminder alerts.",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onErrorContainer
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Button(
-                                    onClick = { showNotifPermissionDialog = true },
-                                    shape = RoundedCornerShape(10.dp),
-                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                    modifier = Modifier.height(34.dp)
-                                ) {
-                                    Text("Enable", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Progress Overview Card
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f))
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // Circular Progress Ring
-                            val animatedProgress by animateFloatAsState(
-                                targetValue = stats.completionRate,
-                                label = "progress_anim"
-                            )
-                            val primary = MaterialTheme.colorScheme.primary
-                            val track = MaterialTheme.colorScheme.surfaceVariant
-
-                            Box(
-                                modifier = Modifier.size(54.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Canvas(modifier = Modifier.size(50.dp)) {
-                                    drawCircle(
-                                        color = track,
-                                        style = Stroke(width = 5.dp.toPx())
-                                    )
-                                    drawArc(
-                                        color = primary,
-                                        startAngle = -90f,
-                                        sweepAngle = 360f * animatedProgress,
-                                        useCenter = false,
-                                        style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
-                                    )
-                                }
-                                Text(
-                                    text = "${(stats.completionRate * 100).toInt()}%",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.width(16.dp))
-
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = if (stats.completedCount == stats.totalCount && stats.totalCount > 0) {
-                                        "All tasks completed! 🎉"
-                                    } else {
-                                        "${stats.completedCount} of ${stats.totalCount} completed"
-                                    },
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = if (stats.overdueCount > 0) "${stats.overdueCount} overdue • ${stats.activeCount} remaining" else "${stats.activeCount} active tasks remaining",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (stats.overdueCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                                Icon(
+                                    Icons.Default.LocalFireDepartment,
+                                    contentDescription = "Streak: ${stats.currentStreakDays} days",
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Next Reminder Hero Card
-                    val heroCategory = categories.find { it.id == nextUpcomingReminder?.categoryId }
-                    NextReminderHeroCard(
-                        nextReminder = nextUpcomingReminder,
-                        category = heroCategory,
-                        onComplete = { viewModel.toggleCompletion(it) },
-                        onEdit = { onEditReminder(it) },
-                        onQuickAdd = onOpenCreateReminder
-                    )
+                    if (!hasNotificationPermission && allReminders.any { !it.isCompleted && it.dueDateMillis != null }) {
+                        TextButton(onClick = { showNotifPermissionDialog = true }) {
+                            Text("Turn on reminder alerts")
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(14.dp))
+
+                    if (stats.totalCount > 0) {
+                        Text(
+                            "${stats.completedCount} of ${stats.totalCount} completed",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                    }
+
+                    nextUpcomingReminder?.let { reminder ->
+                        NextReminderHeroCard(
+                            nextReminder = reminder,
+                            category = categories.find { it.id == reminder.categoryId },
+                            onComplete = viewModel::toggleCompletion,
+                            onEdit = onEditReminder
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                    }
 
                     // Search & Filter Bar (Only show advanced filter dropdown in Flow/Orbit mode)
                     Row(
@@ -400,7 +220,7 @@ fun TodayScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("search_bar"),
-                            placeholder = { Text("Search reminders...", fontSize = 14.sp) },
+                            placeholder = { Text("Search reminders", fontSize = 14.sp) },
                             leadingIcon = {
                                 Icon(Icons.Default.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             },
@@ -457,10 +277,10 @@ fun TodayScreen(
                                 FilterPriority.values().forEach { prio ->
                                     val label = when (prio) {
                                         FilterPriority.ALL -> "All"
-                                        FilterPriority.LOW -> "🌱 Gentle"
-                                        FilterPriority.MEDIUM -> "🔵 Flow"
-                                        FilterPriority.HIGH -> "🟠 Focus"
-                                        FilterPriority.URGENT -> "🔴 Critical"
+                                        FilterPriority.LOW -> "Low"
+                                        FilterPriority.MEDIUM -> "Normal"
+                                        FilterPriority.HIGH -> "High"
+                                        FilterPriority.URGENT -> "Urgent"
                                     }
                                     FilterChip(
                                         selected = priorityFilter == prio,
@@ -485,13 +305,23 @@ fun TodayScreen(
                 }
             }
 
-            // Smart Routines Section (Night Routine, Morning Momentum, Hydration)
-            if (searchQuery.isBlank() && settings.smartHabitsEnabled) {
+            if (todayReminders.isEmpty()) {
                 item {
-                    SmartRoutinesSection(
-                        isRoutineActive = { viewModel.isRoutineActive(it) },
-                        onEnableRoutine = { viewModel.enableSmartRoutine(it) },
-                        modifier = Modifier.padding(bottom = 12.dp)
+                    val isFiltering = searchQuery.isNotBlank() ||
+                        priorityFilter != FilterPriority.ALL || categoryFilter != null
+                    EmptyStateView(
+                        title = if (isFiltering) "No matching reminders" else "Nothing on your list today",
+                        subtitle = if (isFiltering) "Try a different search or clear your filters."
+                            else "Add something you want to remember.",
+                        actionLabel = if (isFiltering) "Clear filters" else null,
+                        onAction = if (isFiltering) {
+                            {
+                                viewModel.setSearchQuery("")
+                                viewModel.setPriorityFilter(FilterPriority.ALL)
+                                viewModel.setCategoryFilter(null)
+                            }
+                        } else null,
+                        isSearchResult = isFiltering
                     )
                 }
             }
@@ -540,7 +370,7 @@ fun TodayScreen(
             if (activeTodayReminders.isNotEmpty()) {
                 item {
                     Text(
-                        text = if (searchQuery.isNotBlank()) "Search Results (${activeTodayReminders.size})" else "Active Today (${activeTodayReminders.size})",
+                        text = if (searchQuery.isNotBlank()) "Search Results (${activeTodayReminders.size})" else "Reminders (${activeTodayReminders.size})",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -597,37 +427,37 @@ fun TodayScreen(
                 }
             }
 
-            // Empty State
-            if (todayReminders.isEmpty()) {
+            if (searchQuery.isBlank() && settings.smartHabitsEnabled) {
                 item {
-                    EmptyStateView(
-                        title = if (searchQuery.isNotBlank()) "No Matching Reminders" else "No memories yet 🌱",
-                        subtitle = if (searchQuery.isNotBlank()) "Try searching for a different keyword or tag." else "Start with one small reminder to brighten your day.",
-                        actionLabel = "Create Reminder",
-                        onAction = onOpenCreateReminder,
-                        isSearchResult = searchQuery.isNotBlank()
-                    )
+                    TextButton(
+                        onClick = { showRoutines = !showRoutines },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    ) {
+                        Text(if (showRoutines) "Hide routines" else "Browse routines")
+                    }
+                    if (showRoutines) {
+                        SmartRoutinesSection(
+                            isRoutineActive = viewModel::isRoutineActive,
+                            onEnableRoutine = viewModel::enableSmartRoutine,
+                            modifier = Modifier.padding(bottom = 12.dp)
+                        )
+                    }
                 }
             }
         }
 
-        // Floating Action Button for Quick Add
-        FloatingActionButton(
+        ExtendedFloatingActionButton(
             onClick = onOpenCreateReminder,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 20.dp, bottom = 20.dp)
-                .testTag("fab_add_reminder"),
+                .testTag("fab_add_reminder")
+                .semantics { contentDescription = "Add reminder" },
+            icon = { Icon(Icons.Default.Add, contentDescription = null) },
+            text = { Text("Add reminder") },
             containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = Color.White,
-            shape = RoundedCornerShape(18.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = "Add Reminder",
-                modifier = Modifier.size(26.dp)
-            )
-        }
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        )
     }
 
     // Snooze dialog
@@ -693,7 +523,7 @@ fun TodayScreen(
             onPermissionResult = { isGranted ->
                 hasNotificationPermission = isGranted
             },
-            accentColor = Color(settings.accentPalette.primaryHex)
+            accentColor = MaterialTheme.colorScheme.primary
         )
     }
 }

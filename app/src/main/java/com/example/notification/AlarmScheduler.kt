@@ -10,9 +10,9 @@ import com.example.data.AppDatabase
 import com.example.model.Priority
 import com.example.model.Reminder
 import com.example.model.RepeatOption
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 object AlarmScheduler {
@@ -182,18 +182,18 @@ object AlarmScheduler {
     /**
      * Reschedules all active reminders in the database (e.g. after phone boot, timezone changes, app upgrades).
      */
-    fun rescheduleAll(context: Context) {
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                val db = AppDatabase.getInstance(context)
-                val activeList = db.reminderDao().getActiveRemindersList()
-                Log.d(TAG, "Rescheduling ${activeList.size} active reminders...")
-                for (reminder in activeList) {
-                    scheduleReminderAlarm(context, reminder)
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "Error rescheduling all reminders", e)
+    suspend fun rescheduleAll(context: Context) = withContext(Dispatchers.IO) {
+        try {
+            val db = AppDatabase.getInstance(context)
+            val activeList = db.reminderDao().getActiveRemindersList()
+            Log.d(TAG, "Rescheduling ${activeList.size} active reminders...")
+            for (reminder in activeList) {
+                scheduleReminderAlarm(context, reminder)
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Error rescheduling all reminders", e)
         }
     }
 }

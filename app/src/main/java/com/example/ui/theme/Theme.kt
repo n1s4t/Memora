@@ -8,10 +8,10 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import com.example.model.AccentPalette
 import com.example.model.AppSettings
 import com.example.model.AppThemeMode
 
@@ -26,52 +26,38 @@ fun MemoraTheme(
         AppThemeMode.DARK -> true
     }
 
-    val primaryColor = Color(settings.accentPalette.primaryHex)
-    val secondaryColor = Color(settings.accentPalette.secondaryHex)
+    val accent = Color(settings.accentPalette.primaryHex)
+    val secondaryAccent = Color(settings.accentPalette.secondaryHex)
+    val surface = if (darkTheme) Color(0xFF1C211F) else Color(0xFFFFFDF9)
+    val background = if (darkTheme) Color(0xFF151917) else Color(0xFFF8F7F3)
+    val ink = if (darkTheme) Color(0xFFF1F3EF) else Color(0xFF222723)
+    val mutedInk = if (darkTheme) Color(0xFFB6C1BA) else Color(0xFF505C55)
+    val accentForeground = if (darkTheme) Color(0xFF17211C) else Color.White
+    val primary = lerp(accent, if (darkTheme) Color.White else Color.Black, if (darkTheme) 0.48f else 0.34f)
+    val secondary = lerp(secondaryAccent, if (darkTheme) Color.White else Color.Black, if (darkTheme) 0.48f else 0.40f)
+    val surfaceVariant = if (darkTheme) Color(0xFF282F2B) else Color(0xFFECEFE9)
+    val border = if (darkTheme) Color(0xFF829087) else Color(0xFF727E76)
+    val subtleBorder = if (darkTheme) Color(0xFF444E47) else Color(0xFFD4DCD4)
 
-    val colorScheme = if (darkTheme) {
-        darkColorScheme(
-            primary = primaryColor,
-            onPrimary = Color.White,
-            primaryContainer = primaryColor.copy(alpha = 0.25f),
-            onPrimaryContainer = Color.White,
-            secondary = secondaryColor,
-            onSecondary = Color.White,
-            secondaryContainer = secondaryColor.copy(alpha = 0.25f),
-            onSecondaryContainer = Color.White,
-            tertiary = Color(0xFF38BDF8),
-            background = Slate950,
-            onBackground = Color.White,
-            surface = Slate900,
-            onSurface = Color.White,
-            surfaceVariant = Slate850,
-            onSurfaceVariant = Slate400,
-            outline = Slate700,
-            outlineVariant = Slate800,
-            error = Color(0xFFEF4444)
-        )
-    } else {
-        lightColorScheme(
-            primary = primaryColor,
-            onPrimary = Color.White,
-            primaryContainer = primaryColor.copy(alpha = 0.12f),
-            onPrimaryContainer = primaryColor,
-            secondary = secondaryColor,
-            onSecondary = Color.White,
-            secondaryContainer = secondaryColor.copy(alpha = 0.12f),
-            onSecondaryContainer = secondaryColor,
-            tertiary = Color(0xFF0284C7),
-            background = Slate50,
-            onBackground = Slate900,
-            surface = Color.White,
-            onSurface = Slate900,
-            surfaceVariant = Slate100,
-            onSurfaceVariant = Slate600,
-            outline = Slate200,
-            outlineVariant = Slate100,
-            error = Color(0xFFDC2626)
-        )
-    }
+    val colorScheme = (if (darkTheme) darkColorScheme() else lightColorScheme()).copy(
+        primary = primary,
+        onPrimary = accentForeground,
+        primaryContainer = lerp(surface, primary, 0.12f),
+        onPrimaryContainer = ink,
+        secondary = secondary,
+        onSecondary = accentForeground,
+        secondaryContainer = lerp(surface, secondary, 0.12f),
+        onSecondaryContainer = ink,
+        background = background,
+        onBackground = ink,
+        surface = surface,
+        onSurface = ink,
+        surfaceVariant = surfaceVariant,
+        onSurfaceVariant = mutedInk,
+        surfaceTint = primary,
+        outline = border,
+        outlineVariant = subtleBorder
+    )
 
     val view = LocalView.current
     if (!view.isInEditMode) {

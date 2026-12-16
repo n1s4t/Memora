@@ -1,72 +1,37 @@
-# 🌟 Memora
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android"/>
-  <img src="https://img.shields.io/badge/Release-v1.0-blue?style=for-the-badge" alt="Release v1.0"/>
-  <img src="https://img.shields.io/badge/Storage-100%25%20Offline-green?style=for-the-badge" alt="Offline"/>
-  <img src="https://img.shields.io/badge/Author-@n1s4t-7F52FF?style=for-the-badge&logo=github&logoColor=white" alt="Author"/>
-</p>
+# Memora
 
-<p align="center">
-  <b>Developed by <a href="https://github.com/n1s4t">@n1s4t</a></b><br>
-  Official Repository: <a href="https://github.com/n1s4t/memora">https://github.com/n1s4t/memora</a>
-</p>
+**Reminders and to-do lists for Android**
 
----
+Add a task in seconds, see what’s due today, and get an alert when it’s time.
 
-## 📖 Description
+[![Download Memora 1.1.0 for Android](https://img.shields.io/badge/Download%20APK-v1.1.0-383683?style=for-the-badge&logo=android&logoColor=white)](https://github.com/n1s4t/Memora/releases/download/v1.1.0/Memora-1.1.0.apk)
 
-**Memora** is a fast, smart, and offline-first task and reminder app designed for Android. It combines a clean Material Design 3 interface with natural language input, smart habit routines, and custom experience modes to help you manage your day effortlessly.
+[Release notes](https://github.com/n1s4t/Memora/releases/tag/v1.1.0) · Android 7.0 or later
 
-All your reminders, notes, and subtasks remain stored directly on your device with complete privacy and zero trackers.
+<img src="docs/today.png" width="300" alt="Memora’s Today screen with a saved reminder, an Add reminder button, and tabs for Today, Upcoming, Calendar, and Settings">
 
----
+</div>
 
-## 📥 Download APK (Release Version 1.0)
+## Your first reminder
 
-You can download and install the official Version 1.0 APK directly:
+1. Open **Memora Reminders** and tap **Get started**.
+2. Tap **Add reminder**, enter a title, and save it. Add a date and time if you want an alert.
+3. Open **More details** to add notes, choose a category, set a repeat schedule, or pick a sound.
 
-1. Go to the **[Memora v1.0 Release Page](https://github.com/n1s4t/memora/releases/tag/v1.0)**
-2. Under **Assets**, click on `memora-v1.0.apk` (or `app-release.apk`) to download.
-3. Open the downloaded APK on your Android phone and tap **Install**.
+Use **Today** for your current list and **Upcoming** or **Calendar** for what’s ahead. Tasks and reminders are stored on your device. You can export or restore a JSON backup from Settings with Orbit mode enabled.
 
----
+## Installing alongside v1.0
 
-## 🚀 How It Works
+Open the downloaded APK on your Android phone and follow the install prompt. Version 1.1.0 appears in your launcher as **Memora Reminders** and can run alongside v1.0. Each version stores its reminders separately. To move your reminders, export a JSON backup from v1.0 and restore it in the new app.
 
-### 1. Natural Language Scheduling
-Instead of manually picking dates and times across multiple menus, simply type or speak your reminders in plain English:
-- *"Meeting with Sarah tomorrow at 3:30 PM"*
-- *"Take medicine in 45 minutes"*
-- *"Gym session every Monday and Thursday at 7:00 AM"*
-- *"Review monthly report on Friday"*
+## Build from source
 
-Memora's smart parser automatically extracts the task name, date, time, and recurring schedules instantly.
+Open the project in Android Studio and sync Gradle. On Windows, run:
 
-### 2. Adaptive Experience Modes
-Switch modes anytime from Settings based on how you want to work:
-- **🌱 Breeze Mode**: A distraction-free, minimalist view focused strictly on today's urgent tasks.
-- **✨ Flow Mode**: The balanced everyday layout with categorized task lists, calendar timelines, and habit tracking.
-- **🚀 Orbit Mode**: The complete productivity suite with completion analytics, historical database search, and JSON data backup/restore.
+```powershell
+.\gradlew.bat assembleDebug testDebugUnitTest lintDebug
+```
 
-### 3. Smart Routines & Habits
-Quickly activate one-tap routines tailored for daily life:
-- **Morning Momentum**: Hydration, morning review, and priorities.
-- **Deep Work Block**: 45-minute focused work session with quiet notifications.
-- **Evening Wind-Down**: Daily reflection, task wrap-up, and setting up tomorrow.
-
-### 4. Searchable History & Analytics
-- Track your 7-day completion velocity with the built-in analytics bar chart.
-- Search, restore, or permanently clear completed tasks from your local archive at any time.
-
-### 5. Private & Offline Backup
-- Export your entire database to a clean JSON file to keep your reminders safe.
-- Restore backups on any device without creating an account or needing an internet connection.
-
----
-
-## 👤 Author
-
-- **Developer**: [n1s4t](https://github.com/n1s4t)
-- **GitHub**: [https://github.com/n1s4t](https://github.com/n1s4t)
-- **Repository**: [https://github.com/n1s4t/memora](https://github.com/n1s4t/memora)
+Maintained by [n1s4t](https://github.com/n1s4t) · [MIT license](LICENSE)

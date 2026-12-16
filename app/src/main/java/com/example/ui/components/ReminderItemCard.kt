@@ -77,10 +77,8 @@ import com.example.ui.theme.PriorityLow
 import com.example.ui.theme.PriorityMedium
 import com.example.ui.theme.PriorityUrgent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.material.icons.filled.AutoAwesome
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -137,13 +135,7 @@ fun SwipeableReminderItem(
 
                 val backgroundModifier = when (direction) {
                     SwipeToDismissBoxValue.StartToEnd -> Modifier.background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                Color(0xFF10B981),
-                                Color(0xFF059669),
-                                MaterialTheme.colorScheme.primary
-                            )
-                        )
+                        MaterialTheme.colorScheme.primaryContainer
                     )
                     SwipeToDismissBoxValue.EndToStart -> Modifier.background(
                         MaterialTheme.colorScheme.errorContainer
@@ -165,22 +157,22 @@ fun SwipeableReminderItem(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = Color.White.copy(alpha = 0.25f),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.25f),
                                     modifier = Modifier.size(32.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Default.Check,
                                             contentDescription = "Complete task",
-                                            tint = Color.White,
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }
                                 }
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = if (reminder.isCompleted) "Mark Active" else "Mark Done ✨",
-                                    color = Color.White,
+                                    text = if (reminder.isCompleted) "Mark active" else "Mark done",
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
                                 )
@@ -283,7 +275,7 @@ fun ReminderItemCard(
             .clickable { isExpanded = !isExpanded },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = cardBgColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (reminder.isCompleted) 0.dp else 1.5.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = cardBorder
     ) {
         Row(
@@ -407,10 +399,15 @@ fun ReminderItemCard(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "${reminder.priority.emoji} ${reminder.priority.label}",
+                                text = when (reminder.priority) {
+                                    Priority.LOW -> "Low priority"
+                                    Priority.MEDIUM -> "Normal priority"
+                                    Priority.HIGH -> "High priority"
+                                    Priority.URGENT -> "Urgent"
+                                },
                                 fontSize = 11.sp,
                                 fontWeight = if (reminder.priority == Priority.URGENT) FontWeight.Bold else FontWeight.Medium,
-                                color = priorityColor
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -436,7 +433,7 @@ fun ReminderItemCard(
                                     text = cat.name,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = cat.composeColor
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
